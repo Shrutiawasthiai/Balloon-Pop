@@ -1,1 +1,193 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balloon Pop Game</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+    overflow: hidden;
+}
+
+h1 {
+    color: #ff4081;
+    margin-top: 20px;
+    font-size: 32px;
+}
+
+#score {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+}
+
+#timer {
+    font-size: 20px;
+    color: #333;
+}
+
+#gameArea {
+    position: relative;
+    height: 65vh;
+    overflow: hidden;
+    background: rgba(255,255,255,0.35);
+    border-radius: 20px;
+    margin: 10px;
+}
+
+.balloon {
+    position: absolute;
+    bottom: -100px;
+    width: 65px;
+    height: 80px;
+    border-radius: 50%;
+    cursor: pointer;
+    animation: floatUp 5s linear forwards;
+    box-shadow: inset -8px -8px 12px rgba(0,0,0,0.15);
+}
+
+.balloon::after {
+    content: "";
+    position: absolute;
+    width: 2px;
+    height: 25px;
+    background: #555;
+    bottom: -25px;
+    left: 50%;
+}
+
+@keyframes floatUp {
+    from { transform: translateY(0); }
+    to { transform: translateY(-85vh); }
+}
+
+button {
+    padding: 12px 25px;
+    font-size: 18px;
+    background: #ff4081;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    margin: 10px;
+}
+
+button:hover {
+    background: #e91e63;
+}
+
+#message {
+    font-size: 22px;
+    color: #6a1b9a;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎈 Balloon Pop Game 🎈</h1>
+
+<p id="score">Score: 0</p>
+<p id="timer">Time: 30 seconds</p>
+
+<div id="gameArea"></div>
+
+<p id="message">Pop as many balloons as you can!</p>
+
+<button onclick="startGame()">Start Game</button>
+
+<script>
+let score = 0;
+let timeLeft = 30;
+let gameRunning = false;
+let balloonInterval;
+let timerInterval;
+
+const gameArea = document.getElementById("gameArea");
+
+function createBalloon() {
+    if (!gameRunning) return;
+
+    const balloon = document.createElement("div");
+    balloon.className = "balloon";
+
+    const colors = [
+        "#ff4081",
+        "#ffeb3b",
+        "#4caf50",
+        "#2196f3",
+        "#9c27b0",
+        "#ff9800"
+    ];
+
+    balloon.style.background =
+        colors[Math.floor(Math.random() * colors.length)];
+
+    balloon.style.left =
+        Math.random() * (gameArea.clientWidth - 70) + "px";
+
+    balloon.addEventListener("pointerdown", function() {
+        if (!gameRunning) return;
+
+        score++;
+        document.getElementById("score").textContent =
+            "Score: " + score;
+
+        balloon.remove();
+    });
+
+    gameArea.appendChild(balloon);
+
+    setTimeout(() => balloon.remove(), 5000);
+}
+
+function startGame() {
+    clearInterval(balloonInterval);
+    clearInterval(timerInterval);
+
+    document.querySelectorAll(".balloon").forEach(b => b.remove());
+
+    score = 0;
+    timeLeft = 30;
+    gameRunning = true;
+
+    document.getElementById("score").textContent = "Score: 0";
+    document.getElementById("timer").textContent = "Time: 30 seconds";
+    document.getElementById("message").textContent = "Pop the balloons!";
+
+    balloonInterval = setInterval(createBalloon, 700);
+
+    timerInterval = setInterval(function() {
+        timeLeft--;
+
+        document.getElementById("timer").textContent =
+            "Time: " + timeLeft + " seconds";
+
+        if (timeLeft <= 0) {
+            endGame();
+        }
+    }, 1000);
+}
+
+function endGame() {
+    gameRunning = false;
+
+    clearInterval(balloonInterval);
+    clearInterval(timerInterval);
+
+    document.querySelectorAll(".balloon").forEach(b => b.remove());
+
+    document.getElementById("message").textContent =
+        "🎉 Game Over! Your score is " + score + "! 🎉";
+}
+</script>
+
+</body>
+</html>
